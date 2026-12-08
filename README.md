@@ -1,6 +1,6 @@
 # ai-team
 
-Claude가 Gemini와 Codex에게 일을 나눠 맡길 때 쓰는 공통 규칙이다. 규칙은 [CLAUDE.md](CLAUDE.md)에 있다.
+Claude가 Grok, Gemini, Codex에게 일을 나눠 맡길 때 쓰는 공통 규칙이다. 규칙은 [CLAUDE.md](CLAUDE.md)에 있다.
 
 이 저장소에는 규칙만 둔다. 지시서와 답은 각 프로젝트의 `.ai-team/`에 커밋한다.
 
