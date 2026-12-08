@@ -37,13 +37,13 @@ cp tasks/0001-주제.md sandbox/0001/task.md
 Grok은 통합판 CLI(`grok --version`이 `2.`로 시작)를 쓴다. 1.x는 모델 이름이 다르므로 `grok update --channel unified`로 올린다.
 
 ```bash
-(cd sandbox/0001 && timeout 1800 grok -m grok-4.7 --sandbox read-only --permission-mode dontAsk --allow Read --allow Grep --no-memory --output-format streaming-json --prompt-file task.md < /dev/null > grok.jsonl)
+(cd sandbox/0001 && timeout 1800 grok -m grok-4.7 --sandbox read-only --permission-mode dontAsk --allow Read --allow Grep --no-memory --output-format streaming-json --prompt-file task.md < /dev/null > ../0001-grok.jsonl)
 ```
 
-끝나거나 시간이 초과되면 출력에서 답만 뽑아 저장한다. `text` 줄이 답이고 `thought` 줄은 생각 기록이다. 정상으로 끝나면 `end` 줄이 있다.
+출력은 Gemini에게 Grok의 답이 보이지 않도록 작업 폴더 밖에 저장한다. 끝나거나 시간이 초과되면 출력에서 답만 뽑아 저장한다. `text` 줄이 답이고 `thought` 줄은 생각 기록이다. 정상으로 끝나면 `end` 줄이 있다.
 
 ```bash
-node -e 'for (const l of require("fs").readFileSync(process.argv[1], "utf8").split("\n").slice(0, -1)) { const e = JSON.parse(l); if (e.type === "text") process.stdout.write(e.data) }' sandbox/0001/grok.jsonl > answers/0001-주제-grok.md
+node -e 'for (const l of require("fs").readFileSync(process.argv[1], "utf8").split("\n").slice(0, -1)) { const e = JSON.parse(l); if (e.type === "text") process.stdout.write(e.data) }' sandbox/0001-grok.jsonl > answers/0001-주제-grok.md
 ```
 
 Gemini는 `-p`와 함께 stdin을 읽지 못하므로 파일 이름을 알려준다.
