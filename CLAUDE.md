@@ -37,7 +37,13 @@ cp tasks/0001-주제.md sandbox/0001/task.md
 Grok은 통합판 CLI(`grok --version`이 `2.`로 시작)를 쓴다. 1.x는 모델 이름이 다르므로 `grok update --channel unified`로 올린다.
 
 ```bash
-(cd sandbox/0001 && grok -m grok-4.7 --sandbox read-only --permission-mode dontAsk --allow Read --allow Grep --no-memory --prompt-file task.md < /dev/null > ../../answers/0001-주제-grok.md)
+(cd sandbox/0001 && timeout 1800 grok -m grok-4.7 --sandbox read-only --permission-mode dontAsk --allow Read --allow Grep --no-memory --output-format streaming-json --prompt-file task.md < /dev/null > grok.jsonl)
+```
+
+끝나거나 시간이 초과되면 출력에서 답만 뽑아 저장한다. `text` 줄이 답이고 `thought` 줄은 생각 기록이다. 정상으로 끝나면 `end` 줄이 있다.
+
+```bash
+node -e 'for (const l of require("fs").readFileSync(process.argv[1], "utf8").split("\n").slice(0, -1)) { const e = JSON.parse(l); if (e.type === "text") process.stdout.write(e.data) }' sandbox/0001/grok.jsonl > answers/0001-주제-grok.md
 ```
 
 Gemini는 `-p`와 함께 stdin을 읽지 못하므로 파일 이름을 알려준다.
@@ -52,7 +58,10 @@ Codex는 지시서를 stdin으로 받는다.
 codex exec --skip-git-repo-check --ephemeral --sandbox read-only -c model_reasoning_effort=medium -C sandbox/0001 -o answers/0001-주제-codex.md - < tasks/0001-주제.md
 ```
 
-- 코드 검사는 4~5분씩 걸린다. 백그라운드로 실행하고, 출력이 없어도 10분까지 기다린 뒤 중단한다.
+- 코드 검사는 백그라운드로 실행한다. 출력이 없어도 Gemini와 Codex는 10분, Grok은 30분까지 기다린 뒤 중단한다.
+- Grok의 추론 강도는 낮추지 않고 기본값을 쓴다. 낮춰도 10분 안에 끝나지 않을 수 있다.
+- Grok은 시간이 초과돼도(종료 코드 124) 그때까지 쓴 답이 남는다. 마지막 판정 줄까지 있으면 답으로 쓰고, 없으면 잘린 답이므로 쓰지 않는다.
+- macOS에 `timeout`이 없으면 `brew install coreutils`로 설치한다.
 - **종료 코드 0만 믿지 않는다.** 답이 비었거나, 검사 답에 판정 줄이 없으면 실패로 본다. Grok은 허용하지 않은 도구를 쓰려다 막히면 답이 비거나 중간에 끊긴 채 0으로 끝난다.
 - **Windows에서는 Grok의 `--sandbox read-only`가 적용되지 않는다.** 경고만 나오고 계속 실행된다. 파일 쓰기는 `--permission-mode dontAsk`와 `--allow` 목록이 막으므로 이 옵션들을 빼거나 넓히지 않는다.
 - **Gemini는 파일 쓰기가 막히지 않는다.** `--sandbox`를 붙여도 파일을 만든다. 원본이 있는 폴더에서 부르지 않는다.
