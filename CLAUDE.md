@@ -120,5 +120,8 @@ codex exec --skip-git-repo-check --ephemeral --sandbox read-only -c model_reason
 - `.ai-team/` 밖의 파일이나 그 내용(소스, diff)을 직원에게 넘기거나, 파일을 삭제하거나, 외부에 게시·전송하기 전에는 사용자에게 확인한다.
 - 로그인은 사용자가 직접 한다. Antigravity는 공식 CLI를 그대로 쓰고 로그인 정보를 꺼내 쓰지 않는다.
 
+## 도구별 규칙
+- pen.dev(`.pen` 파일, 시안 확인) 작업 전에는 이 저장소의 `pen-dev.md`를 읽는다. 프로젝트에서는 `.ai-team/rules/pen-dev.md`다.
+
 ## 보고
 결과 파일, 누가 쓰고 누가 검사했는지, 지적 중 맞은 것과 틀린 것, 확인한 출처, 남은 문제를 짧게 알린다.
